@@ -11,3 +11,6 @@ venv/
 
 # OS / editor
 .DS_Store
+
+# Tareas guardadas localmente por la aplicacion
+todos.csv
