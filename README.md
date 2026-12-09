@@ -1,59 +1,82 @@
-# Python Hello
+# Lista de tareas CLI en Python
 
-The most basic boilerplate to start a Python project at 4Geeks: start your very first Python project from scratch.
+Herramienta de terminal para que el equipo de operaciones de una empresa de logística apunte y gestione sus tareas pendientes sin perderlas entre turnos. Permite agregar tareas, verlas numeradas, eliminarlas por su número y guardarlas en `todos.csv` para recuperarlas en la siguiente sesión.
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/4GeeksAcademy/python-hello)
+Usa solo la librería estándar de Python (`csv`, `os`, `unittest`).
 
-## Getting started
-
-### Option 1: Codespaces or Dev Container (recommended)
-
-Open this repository in GitHub Codespaces (or in VS Code with the Dev Containers extension). Everything is installed for you automatically:
-
-- Python 3.15
-- [uv](https://docs.astral.sh/uv/), the package and project manager
-- The 4Geeks Student extension and the Python extensions for VS Code
-
-### Option 2: Local setup
-
-Make sure you have Python 3.15 or newer installed. We strongly recommend [installing uv](https://docs.astral.sh/uv/getting-started/installation/), which can also install Python for you. Then run:
+## Cómo ejecutarlo
 
 ```bash
-$ uv sync
+python3 app.py      # abre el menú de la lista de tareas
+python3 test.py     # ejecuta las pruebas
 ```
 
-## What to do next?
+`python3 main.py` (el punto de entrada de la plantilla) también abre el menú.
 
-Open the `main.py` file and start writing your code.
+Al arrancar, la aplicación carga automáticamente las tareas guardadas en `todos.csv` si el archivo existe.
 
-Execute your code by typing the following command on your terminal:
+## Menú
 
-```bash
-$ uv run main.py
+```
+=============================
+   LISTA DE TAREAS - CLI
+=============================
+  1. Agregar tarea
+  2. Ver tareas
+  3. Eliminar tarea
+  4. Guardar tareas en todos.csv
+  5. Cargar tareas de todos.csv
+  6. Salir
 ```
 
-You can create and include as many Python files (a.k.a. modules) as you want using `import` statements.
+- **1. Agregar tarea:** pide tareas una por línea; se pueden añadir tantas como hagan falta. Una línea vacía vuelve al menú.
+- **2. Ver tareas:** muestra la lista numerada (1, 2, 3…). Ese número es el que se usa para eliminar.
+- **3. Eliminar tarea:** muestra la lista y pide el número de la tarea a eliminar.
+- **4. Guardar:** escribe la lista actual en `todos.csv` (una tarea por fila).
+- **5. Cargar:** reemplaza la lista en memoria por el contenido de `todos.csv`.
+- **6. Salir.** Con `Ctrl + C` también se sale sin errores.
 
-### Installing packages
+Editar una tarea queda fuera de esta versión: se elimina y se vuelve a crear.
 
-```bash
-$ uv add requests
+## Ejemplo de sesión
+
+```
+Elige una opción (1-6): 1
+Escribe una tarea por línea. Deja la línea vacía y pulsa Enter para terminar.
+Nueva tarea: Revisar entregas
+Nueva tarea: Llamar a SEUR por la incidencia 4821
+Nueva tarea: Inventario pasillo 3, zona B
+Nueva tarea:
+Se agregaron 3 tarea(s).
+
+Elige una opción (1-6): 3
+Tareas pendientes:
+  1. Revisar entregas
+  2. Llamar a SEUR por la incidencia 4821
+  3. Inventario pasillo 3, zona B
+Número de la tarea a eliminar: 2
+Tarea eliminada: Llamar a SEUR por la incidencia 4821
+
+Elige una opción (1-6): 4
+Se guardaron 2 tarea(s) en todos.csv.
 ```
 
-This adds the package to `pyproject.toml` and `uv.lock`, so anyone who clones your project gets the same versions with `uv sync`.
+## Funciones
 
-## Alternative: using pip
+| Función | Qué hace |
+|---|---|
+| `add_one_task(title)` | Agrega una tarea al final de la lista. Ignora títulos vacíos y quita espacios sobrantes. |
+| `print_list()` | Muestra las tareas numeradas desde 1, o un aviso si no hay ninguna. |
+| `delete_task(number_to_delete)` | Elimina la tarea de esa posición (desde 1) y devuelve su título. Si el número no existe, devuelve `None` y la lista no cambia. |
+| `save_todos()` | Guarda las tareas en `todos.csv` con el módulo `csv`, así los títulos con comas o comillas se conservan intactos. |
+| `load_todos()` | Lee `todos.csv` y reconstruye la lista. Si el archivo no existe, la lista queda vacía en lugar de fallar. |
 
-If you prefer not to use uv, you can work with the standard `venv` and `pip` tools:
+## Pruebas
 
-```bash
-$ python3 -m venv .venv
-$ source .venv/bin/activate      # On Windows: .venv\Scripts\activate
-$ python3 main.py
-```
+`test.py` usa `unittest` y trabaja en una carpeta temporal para no tocar el `todos.csv` real. Comprueba:
 
-To install a package, run `pip install requests`, and remember to add it to the `dependencies` list in `pyproject.toml` so your project keeps track of it.
-
-### Contributors
-
-This template was built as part of the [4Geeks Python Resources](https://4geeks.com/technology/python) for learning at [4Geeks.com](https://4geeks.com) by [Alejandro Sanchez](https://twitter.com/alesanchezr) and [many other contributors](https://github.com/4GeeksAcademy/python-hello/graphs/contributors).
+- agregar tareas en orden, ignorar títulos vacíos y agregar muchas en la misma ejecución;
+- la numeración de `print_list()` y el aviso de lista vacía;
+- eliminar la posición correcta y rechazar posiciones inválidas (0, fuera de rango, negativas, texto);
+- guardar y cargar de ida y vuelta, incluidos títulos con comas y comillas;
+- que cargar reemplaza la lista en memoria y que funciona sin archivo.
